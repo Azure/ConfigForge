@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.release_tag }}
           fetch-depth: 0
@@ -67,7 +67,7 @@ jobs:
       # comes from protected main. Check out the current dependency-free guard
       # separately so older tags cannot bypass a newly added packaging policy.
       - name: Check out protected packaging guard
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           path: .release-policy
