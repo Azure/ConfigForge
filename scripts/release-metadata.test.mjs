@@ -152,7 +152,7 @@ describe('public release metadata', () => {
     expect(packageJson.overrides.dompurify).toBe('$dompurify');
     expect(packageJson.overrides['monaco-editor'].dompurify).toBe('$dompurify');
     expect(packageJson.overrides['vite@6']).toBe('^6.4.4');
-    expect(packageJson.devDependencies.dompurify).toBe('^3.4.17');
+    expect(packageJson.devDependencies.dompurify).toBe('^3.5.0');
     expect(lockfile.packages[''].devDependencies.dompurify).toBe(
       packageJson.devDependencies.dompurify,
     );
@@ -172,7 +172,11 @@ describe('public release metadata', () => {
 
   it.each([
     ['axios', { 1: [20, 0] }],
-    ['dompurify', { 3: [4, 17] }],
+    ['dompurify', { 3: [5, 0] }],
+    ['fast-xml-parser', { 5: [12, 1] }],
+    ['i18next', { 26: [3, 4] }],
+    ['react-router', { 7: [18, 4] }],
+    ['tar', { 7: [5, 24], 8: [0, 0] }],
     ['follow-redirects', { 1: [16, 1] }],
     ['vitest', { 4: [1, 12] }],
     ['@vitest/mocker', { 4: [1, 12] }],
