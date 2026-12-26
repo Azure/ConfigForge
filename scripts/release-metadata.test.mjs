@@ -145,7 +145,7 @@ describe('public release metadata', () => {
     expect(packageJson.overrides['shell-quote']).toBe('1.12.0');
     expect(packageJson.overrides['undici@6']).toBe('^6.28.1');
     expect(packageJson.overrides['undici@7']).toBe('^7.29.1');
-    expect(packageJson.overrides['postcss-selector-parser']).toBe('^7.1.6');
+    expect(packageJson.overrides['postcss-selector-parser']).toBe('^7.1.8');
     expect(packageJson.overrides.dompurify).toBe('$dompurify');
     expect(packageJson.overrides['monaco-editor'].dompurify).toBe('$dompurify');
     expect(packageJson.overrides['vite@6']).toBe(desktopPackage.devDependencies.vite);
@@ -173,8 +173,8 @@ describe('public release metadata', () => {
     ['fast-xml-parser', { 5: [12, 1] }],
     ['i18next', { 26: [3, 4] }],
     ['react-router', { 7: [18, 5] }],
-    // The 7.x backport fixes one advisory; node-gyp still needs the v7 stream API.
-    ['tar', { 7: [5, 24], 8: [0, 2] }],
+    ['node-gyp', { 13: [2, 0] }],
+    ['tar', { 8: [2, 1] }],
     ['cross-spawn', { 7: [1, 1] }],
     ['follow-redirects', { 1: [16, 1] }],
     ['vitest', { 4: [1, 12] }],
@@ -183,12 +183,14 @@ describe('public release metadata', () => {
     ['vite', { 6: [4, 6], 7: [3, 7], 8: [3, 3] }],
     ['fast-uri', { 3: [1, 9] }],
     ['http-cache-semantics', { 4: [3, 0] }],
-    ['ip-address', { 10: [7, 4] }],
+    ['minimatch', { 3: [1, 5], 5: [1, 9], 11: [0, 8] }],
+    ['parse5', { 8: [1, 1] }],
+    ['semver', { 5: [7, 3], 6: [3, 2], 7: [8, 6] }],
     ['joi', { 18: [3, 1] }],
-    ['postcss-selector-parser', { 7: [1, 6] }],
+    ['postcss-selector-parser', { 7: [1, 8] }],
     ['sharp', { 0: [35, 5] }],
     ['source-map-js', { 1: [2, 2] }],
-    ['undici', { 6: [28, 1], 7: [29, 1] }],
+    ['undici', { 6: [28, 1], 7: [29, 1], 8: [14, 1] }],
   ])('keeps every %s dependency above its patched security floor', async (dependency, floors) => {
     const lockfile = JSON.parse(await read('package-lock.json'));
     const copies = Object.entries(lockfile.packages)

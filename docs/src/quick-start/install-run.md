@@ -74,7 +74,7 @@ are **not** needed for the downloaded app.
 
 ### Get the code
 
-Use Node **22.12+ LTS** or **24 LTS** and Git. `.nvmrc` and `.node-version`
+Use Node **22.22.2+ LTS** or **24.15+ LTS** and Git. `.nvmrc` and `.node-version`
 select the default Node 22 toolchain.
 
 ```powershell
@@ -103,8 +103,8 @@ node --version
 npm ci
 ```
 
-The version check must report Node 22.12+ or 24.x. Use `npm ci` for a
-lockfile-faithful install. If dependencies were installed under an unsupported
+Use `npm ci` to install the versions in the lockfile.
+If dependencies were installed under an unsupported
 Node release, switch to the supported toolchain, remove `node_modules`, and
 run `npm ci` again.
 
