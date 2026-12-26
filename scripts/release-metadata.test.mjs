@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License.
 
-import { access, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 
 async function read(path) {
@@ -56,7 +56,7 @@ describe('public release metadata', () => {
     expect(script).toContain('[string]$Repo = "Azure/ConfigForge"');
     expect(script).toMatch(/gh workflow run "Release \(macOS author\)"[\s\S]*?--ref main/);
     expect(workflow).toMatch(
-      /uses: actions\/checkout@v4\s*\r?\n\s+with:\s*\r?\n\s+ref: \$\{\{ inputs\.release_tag \}\}/m,
+      /uses: actions\/checkout@[0-9a-f]{40}(?:\s+#\s+\S+)?\s*\r?\n\s+with:\s*\r?\n\s+ref: \$\{\{ inputs\.release_tag \}\}/m,
     );
     expect(workflow).toContain('test "$(git rev-parse HEAD)" = "$tag_commit"');
     expect(workflow).toContain('Expected exactly 5 macOS author assets');
@@ -65,6 +65,17 @@ describe('public release metadata', () => {
     expect(workflow).not.toContain('sha256sum');
     expect(workflow).not.toContain('sort -z');
     expect(workflow).not.toContain('default:');
+  });
+
+  it('pins external GitHub Actions to immutable commit SHAs', async () => {
+    const workflowDirectory = new URL('../.github/workflows/', import.meta.url);
+    for (const name of (await readdir(workflowDirectory)).filter((file) => /\.ya?ml$/.test(file))) {
+      const workflow = await read(`.github/workflows/${name}`);
+      for (const [, reference] of workflow.matchAll(/^\s*(?:-\s+)?uses:\s+([^\s#]+)/gm)) {
+        if (reference.startsWith('./') || reference.startsWith('docker://')) continue;
+        expect(reference, `${name}: ${reference}`).toMatch(/^[^@\s]+@[0-9a-f]{40}$/);
+      }
+    }
   });
 
   it('keeps remote lockfile tarballs on the public npm registry', async () => {
@@ -134,11 +145,11 @@ describe('public release metadata', () => {
     expect(packageJson.overrides['shell-quote']).toBe('1.12.0');
     expect(packageJson.overrides['undici@6']).toBe('^6.28.1');
     expect(packageJson.overrides['undici@7']).toBe('^7.29.1');
-    expect(packageJson.overrides['postcss-selector-parser']).toBe('^7.1.6');
+    expect(packageJson.overrides['postcss-selector-parser']).toBe('^7.1.8');
     expect(packageJson.overrides.dompurify).toBe('$dompurify');
     expect(packageJson.overrides['monaco-editor'].dompurify).toBe('$dompurify');
-    expect(packageJson.overrides['vite@6']).toBe('^6.4.4');
-    expect(packageJson.devDependencies.dompurify).toBe('^3.4.17');
+    expect(packageJson.overrides['vite@6']).toBe(desktopPackage.devDependencies.vite);
+    expect(packageJson.devDependencies.dompurify).toBe('^3.5.0');
     expect(lockfile.packages[''].devDependencies.dompurify).toBe(
       packageJson.devDependencies.dompurify,
     );
@@ -157,21 +168,29 @@ describe('public release metadata', () => {
   });
 
   it.each([
-    ['axios', { 1: [20, 0] }],
-    ['dompurify', { 3: [4, 17] }],
+    ['axios', { 1: [23, 0] }],
+    ['dompurify', { 3: [5, 0] }],
+    ['fast-xml-parser', { 5: [12, 1] }],
+    ['i18next', { 26: [3, 4] }],
+    ['react-router', { 7: [18, 5] }],
+    ['node-gyp', { 13: [2, 0] }],
+    ['tar', { 8: [2, 1] }],
+    ['cross-spawn', { 7: [1, 1] }],
     ['follow-redirects', { 1: [16, 1] }],
     ['vitest', { 4: [1, 12] }],
     ['@vitest/mocker', { 4: [1, 12] }],
     ['electron', { 42: [11, 16] }],
-    ['vite', { 6: [4, 4], 7: [3, 7], 8: [3, 3] }],
+    ['vite', { 6: [4, 6], 7: [3, 7], 8: [3, 3] }],
     ['fast-uri', { 3: [1, 9] }],
     ['http-cache-semantics', { 4: [3, 0] }],
-    ['ip-address', { 10: [7, 4] }],
-    ['joi', { 18: [2, 9] }],
-    ['postcss-selector-parser', { 7: [1, 6] }],
+    ['minimatch', { 3: [1, 5], 5: [1, 9], 11: [0, 8] }],
+    ['parse5', { 8: [1, 1] }],
+    ['semver', { 5: [7, 3], 6: [3, 2], 7: [8, 6] }],
+    ['joi', { 18: [3, 1] }],
+    ['postcss-selector-parser', { 7: [1, 8] }],
     ['sharp', { 0: [35, 5] }],
     ['source-map-js', { 1: [2, 2] }],
-    ['undici', { 6: [28, 1], 7: [29, 1] }],
+    ['undici', { 6: [28, 1], 7: [29, 1], 8: [14, 1] }],
   ])('keeps every %s dependency above its patched security floor', async (dependency, floors) => {
     const lockfile = JSON.parse(await read('package-lock.json'));
     const copies = Object.entries(lockfile.packages)
