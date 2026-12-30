@@ -62,16 +62,12 @@ function nav(name: string): Promise<void> {
   return win.locator('aside').getByRole('link', { name }).click();
 }
 
-function hostCount(): Promise<number> {
-  return win.evaluate(() => document.querySelectorAll('.monaco-overflow-host').length);
-}
-
 test('Diff "Select manifest" stays clickable and operable after rapid editor churn', async () => {
-  // Baseline: how many editor hosts the Pairwise Diff view mounts.
+  // The route can expose its selects before both lazy editors have mounted.
+  const hosts = win.locator('.monaco-overflow-host');
   await nav('Diff');
   await expect(win.locator('select').first()).toBeVisible({ timeout: 10_000 });
-  const baseline = await hostCount();
-  expect(baseline).toBeGreaterThan(0); // proves the overflow host is wired
+  await expect(hosts).toHaveCount(2);
 
   // Churn: mount/dispose editors repeatedly, opening an overflow widget
   // (find) before each dispose to stress the orphan-prone path — this is the
@@ -93,12 +89,10 @@ test('Diff "Select manifest" stays clickable and operable after rapid editor chu
 
   // Land on a clean Diff view (no find widget open).
   await nav('My Baselines');
+  await expect(hosts).toHaveCount(0);
   await nav('Diff');
   await expect(win.locator('select').first()).toBeVisible({ timeout: 10_000 });
-
-  // No host accumulation — each editor's host is torn down on unmount, so the
-  // count matches the baseline rather than growing per visit (no orphans).
-  expect(await hostCount()).toBe(baseline);
+  await expect(hosts).toHaveCount(2);
 
   // Switch the LEFT side to "from manifest" mode so the "Select manifest"
   // dropdown — the exact control the user reported as frozen — is rendered.

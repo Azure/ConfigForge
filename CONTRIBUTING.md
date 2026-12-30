@@ -23,10 +23,10 @@ Commits should still include a `Co-authored-by` trailer when AI tooling assisted
 
 ## Source-build prerequisites
 
-ConfigForge source builds support **Node.js 22.12+ LTS** and **Node.js 24
-LTS**, with npm 10 or later. The repository includes `.nvmrc` and
-`.node-version` files that select Node 22 as the default toolchain. Confirm
-`node --version` reports `v22.12+` or `v24.x` before installing packages.
+ConfigForge source builds support **Node.js 22.22.2+ LTS** or **24.15+ LTS**
+with npm 10 or later. These minimum versions are required by `node-gyp` 13.
+The `.nvmrc` and `.node-version` files select the default Node 22 toolchain.
+Check `node --version` before installing packages.
 
 If dependencies were installed under another Node.js release, switch to Node
 22 or 24, delete `node_modules`, and run `npm ci` again. The repository's

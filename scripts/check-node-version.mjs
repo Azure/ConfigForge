@@ -4,8 +4,8 @@
 import { pathToFileURL } from 'node:url';
 
 export const SUPPORTED_NODE_RANGES = [
-  { major: 22, minimumMinor: 12 },
-  { major: 24, minimumMinor: 0 },
+  { major: 22, minimumMinor: 22, minimumPatch: 2 },
+  { major: 24, minimumMinor: 15, minimumPatch: 0 },
 ];
 
 export function parseNodeVersion(version) {
@@ -24,13 +24,16 @@ export function isSupportedNodeVersion(version) {
   if (!parsed) return false;
 
   return SUPPORTED_NODE_RANGES.some(
-    ({ major, minimumMinor }) => parsed.major === major && parsed.minor >= minimumMinor,
+    ({ major, minimumMinor, minimumPatch }) =>
+      parsed.major === major &&
+      (parsed.minor > minimumMinor ||
+        (parsed.minor === minimumMinor && parsed.patch >= minimumPatch)),
   );
 }
 
 export function unsupportedNodeVersionMessage(version) {
   return [
-    `ConfigForge source builds require Node.js 22.12+ LTS or Node.js 24 LTS; detected Node.js ${version}.`,
+    `ConfigForge source builds require Node.js 22.22.2+ LTS or Node.js 24.15+ LTS; detected Node.js ${version}.`,
     '',
     '1. Install or switch to a supported LTS release (the repository version files default to Node.js 22).',
     '2. Delete the existing node_modules directory.',
