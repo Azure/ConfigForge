@@ -177,7 +177,7 @@ describe('public release metadata', () => {
     ['i18next', { 26: [3, 4] }],
     ['react-router', { 7: [18, 5] }],
     ['node-gyp', { 13: [2, 0] }],
-    ['tar', { 8: [2, 1] }],
+    ['tar', { 8: [2, 3] }],
     ['cross-spawn', { 7: [1, 1] }],
     ['follow-redirects', { 1: [16, 1] }],
     ['vitest', { 4: [1, 12] }],
